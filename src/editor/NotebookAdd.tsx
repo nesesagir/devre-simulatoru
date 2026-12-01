@@ -10,7 +10,8 @@ import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as Reac
 import { EXAMPLE_IDS, exampleDoc, type ExampleId } from '../examples';
 import { tr } from '../i18n/tr';
 import { CATEGORIES } from '../model/catalog';
-import type { DeviceType } from '../sim/netlist';
+import type { DeviceType, PropValue } from '../sim/netlist';
+import { ResistorAdder } from './ResistorAdd';
 import { Kbd } from './HintStrip';
 import { Icon } from './icons';
 import type { Settings } from './settings';
@@ -45,7 +46,7 @@ export interface AddPartRowProps {
   readonly settings: Settings;
   /** Eklenecek parçanın bağlanacağı uç ("R1’in 2. ucu"); yoksa null (boş yere eklenir). */
   readonly chainTo: string | null;
-  readonly onAdd: (type: DeviceType) => void;
+  readonly onAdd: (type: DeviceType, props?: Readonly<Record<string, PropValue>>) => void;
   readonly onOpenExample: (id: ExampleId) => void;
   /** Eklenebilen türler (arıza bulmada yalnızca ampermetre); verilmezse hepsi. Örnek önerileri de gizlenir. */
   readonly allowed?: ReadonlySet<DeviceType> | null;
@@ -70,8 +71,10 @@ export function AddPartSearch({ settings, chainTo, onAdd, onOpenExample, allowed
         : [],
     [q, types],
   );
+  const showResistor = parts.includes('resistor');
+  const listed = parts.filter((type) => type !== 'resistor');
   const examples = useMemo(() => (parts[0] && !allowed ? examplesWith(parts[0]).slice(0, MAX_EXAMPLES) : []), [parts, allowed]);
-  const options = [...parts.map((type) => ({ kind: 'part' as const, type })), ...examples.map((id) => ({ kind: 'example' as const, id }))];
+  const options = [...listed.map((type) => ({ kind: 'part' as const, type })), ...examples.map((id) => ({ kind: 'example' as const, id }))];
   useEffect(() => setActive(0), [q]);
 
   const choose = (index: number) => {
@@ -126,8 +129,13 @@ export function AddPartSearch({ settings, chainTo, onAdd, onOpenExample, allowed
         </label>
         {open && (
           <div id={listId} role="listbox" aria-label={t.addLabel} className="flex flex-col pb-1">
-            {parts.length === 0 && <p className="px-3.5 py-3 text-small text-muted">{tr.library.noResults}</p>}
-            {parts.map((type, i) => (
+            {listed.length === 0 && !showResistor && <p className="px-3.5 py-3 text-small text-muted">{tr.library.noResults}</p>}
+            {showResistor && (
+              <div className="px-3.5 py-2">
+                <ResistorAdder settings={settings} onAdd={(ohms) => { onAdd('resistor', { resistance: ohms }); setQuery(''); }} />
+              </div>
+            )}
+            {listed.map((type, i) => (
               <button
                 key={type}
                 id={`${listId}-${i}`}
@@ -148,7 +156,7 @@ export function AddPartSearch({ settings, chainTo, onAdd, onOpenExample, allowed
             ))}
             {examples.length > 0 && <span className="px-3.5 pt-2.5 pb-1 text-[11px] font-semibold tracking-[0.04em] text-muted uppercase">{tr.examples.section}</span>}
             {examples.map((id, j) => {
-              const i = parts.length + j;
+              const i = listed.length + j;
               return (
                 <button
                   key={id}
@@ -192,9 +200,9 @@ export function BrowseAllParts({ settings, chainTo, onAdd, allowed = null }: Add
           settings={settings}
           chainTo={chainTo}
           allowed={allowed}
-          onAdd={(type) => {
+          onAdd={(type, props) => {
             setGridOpen(false);
-            onAdd(type);
+            onAdd(type, props);
           }}
           onClose={() => setGridOpen(false)}
         />
@@ -214,7 +222,7 @@ function PartsGridDialog({
   settings: Settings;
   chainTo: string | null;
   allowed: ReadonlySet<DeviceType> | null;
-  onAdd: (type: DeviceType) => void;
+  onAdd: (type: DeviceType, props?: Readonly<Record<string, PropValue>>) => void;
   onClose: () => void;
 }) {
   const touch = useTouchUi();
@@ -255,8 +263,9 @@ function PartsGridDialog({
             .map((c) => (
             <section key={c.id} aria-label={tr.library.categories[c.id]} className="flex flex-col gap-2">
               <h3 className="text-label font-semibold text-muted">{tr.library.categories[c.id]}</h3>
+              {c.types.includes('resistor') && <ResistorAdder settings={settings} onAdd={(ohms) => onAdd('resistor', { resistance: ohms })} />}
               <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2">
-                {c.types.map((type) => (
+                {c.types.filter((type) => type !== 'resistor').map((type) => (
                   <button
                     key={type}
                     type="button"

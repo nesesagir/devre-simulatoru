@@ -39,7 +39,7 @@ import { routeWire, type RouteObstacles } from '../model/route';
 import { unexpectedLinks } from '../model/wireCheck';
 import { moveSegment } from '../model/wires';
 import { moveWireEnd } from '../model/wireEdit';
-import { boolProp, type DeviceType } from '../sim/netlist';
+import { boolProp, type DeviceType, type PropValue } from '../sim/netlist';
 import { formatSI } from '../sim/units';
 import {
   CURRENT_DOT_COLOR,
@@ -83,7 +83,7 @@ export interface CanvasHandle {
   /** Verilen parçalar ve kablolar ekranda görünmüyorsa görünümü onlara kaydırır. */
   reveal(partIds: readonly string[], wireIds: readonly string[]): void;
   /** Parçayı görünen alanın ortasındaki boş bir yere ekler ve seçer (dokunmatik ekran). */
-  addPartAtCenter(type: DeviceType): void;
+  addPartAtCenter(type: DeviceType, props?: Readonly<Record<string, PropValue>>): void;
   /** Parçayı ekranın verilen noktasına (tuvalin içindeyse) ekler; tuvalin dışındaysa false. */
   placeAtClient(type: DeviceType, clientX: number, clientY: number): boolean;
 }
@@ -664,7 +664,7 @@ export function Canvas({
     if (keepVisible && keepVisible.length > 0 && size.width > 0) reveal(keepVisible, []);
   }, [keepKey]);
 
-  const addPartAtCenter = (type: DeviceType) => {
+  const addPartAtCenter = (type: DeviceType, props?: Readonly<Record<string, PropValue>>) => {
     const center = snap(screenToGrid(view, size.width / 2, size.height / 2));
     const occupied = doc.parts.map((p) => partBounds(p));
     // Merkezden başlayıp yakındaki boş bir yer aranır; bulunamazsa merkeze eklenir.
@@ -681,7 +681,7 @@ export function Canvas({
         break;
       }
     }
-    placePart(type, at, 0);
+    placePart(type, at, 0, props);
   };
 
   const placeAtClient = (type: DeviceType, clientX: number, clientY: number): boolean => {
@@ -946,8 +946,8 @@ export function Canvas({
     setInteraction({ kind: 'wiring', points: [start], dragPointerId: e.pointerId, downClient: { x: e.clientX, y: e.clientY } });
   };
 
-  const placePart = (type: DeviceType, at: Point, rotation: Rotation) => {
-    const result = addPart(doc, type, at, rotation);
+  const placePart = (type: DeviceType, at: Point, rotation: Rotation, props?: Readonly<Record<string, PropValue>>) => {
+    const result = addPart(doc, type, at, rotation, props);
     commit(result.doc, { parts: [result.id], wires: [] });
     onPartPlaced?.(type);
   };

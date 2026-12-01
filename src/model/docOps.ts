@@ -32,7 +32,13 @@ export function nextLabel(doc: CircuitDoc, type: DeviceType): string {
   return `${prefix}${max + 1}`;
 }
 
-export function addPart(doc: CircuitDoc, type: DeviceType, at: Point, rotation: Rotation): { doc: CircuitDoc; id: string } {
+export function addPart(
+  doc: CircuitDoc,
+  type: DeviceType,
+  at: Point,
+  rotation: Rotation,
+  props?: Readonly<Record<string, PropValue>>,
+): { doc: CircuitDoc; id: string } {
   const id = nextId(doc.parts, 'p');
   const part: Part = {
     id,
@@ -41,7 +47,7 @@ export function addPart(doc: CircuitDoc, type: DeviceType, at: Point, rotation: 
     x: at.x,
     y: at.y,
     rotation,
-    props: { ...CATALOG[type].defaultProps },
+    props: { ...CATALOG[type].defaultProps, ...props },
   };
   return { doc: { ...doc, parts: [...doc.parts, part] }, id };
 }

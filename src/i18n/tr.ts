@@ -3243,6 +3243,8 @@ export const tr = {
     noProblems: 'sorun yok',
     addPlaceholder: 'Parça ekle',
     addLabel: 'Parça ekle: adını yaz, Enter’a bas',
+    resistorHint: 'Ohm değerini kaydırıcıdan ya da hazır değerlerden seç.',
+    resistorPlace: 'Bu değerde rezistör ekle',
     addFree: 'Şemada boş yere eklenir',
     addChained: (pinOf: string) => `${toDative(pinOf)} bağlanır`,
     browseAll: (n: number) => `Bütün parçalar (${n})`,

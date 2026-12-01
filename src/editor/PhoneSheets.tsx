@@ -5,7 +5,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { tr } from '../i18n/tr';
 import { CATEGORIES, type Category } from '../model/catalog';
-import type { DeviceType } from '../sim/netlist';
+import type { DeviceType, PropValue } from '../sim/netlist';
+import { ResistorAdder } from './ResistorAdd';
 import { HintText } from './HintStrip';
 import { Icon } from './icons';
 import type { Settings } from './settings';
@@ -38,7 +39,7 @@ export interface PartsSheetProps {
   /** "Zincirle ekle" açıksa yeni parçanın bağlanacağı uç ("B1’in + ucu"); kapalıysa null. */
   readonly chainTo: string | null;
   readonly onChainOff: () => void;
-  readonly onAdd: (type: DeviceType) => void;
+  readonly onAdd: (type: DeviceType, props?: Readonly<Record<string, PropValue>>) => void;
   /** Basılı tutup sürüklenen parça bırakıldı (ekran koordinatı). */
   readonly onDrop: (type: DeviceType, clientX: number, clientY: number) => void;
   /** Sürükleme sürerken sayfa saydamlaşır (devre görünsün). */
@@ -196,8 +197,13 @@ export function PartsSheetBody({ settings, recent, chainTo, onChainOff, onAdd, o
           (grouped ? sections : [{ id: null, types }]).map((section) => (
           <section key={section.id ?? 'all'} aria-label={section.id ? tr.library.categories[section.id] : undefined}>
           {section.id && <h3 className="pt-1 pb-1.5 text-label font-semibold text-muted">{tr.library.categories[section.id]}</h3>}
+          {section.types.includes('resistor') && (
+            <div className="pb-2">
+              <ResistorAdder settings={settings} onAdd={(ohms) => onAdd('resistor', { resistance: ohms })} />
+            </div>
+          )}
           <ul className="grid grid-cols-3 gap-2 pb-2">
-            {section.types.map((type) => (
+            {section.types.filter((type) => type !== 'resistor').map((type) => (
               <li key={type}>
                 <button
                   type="button"

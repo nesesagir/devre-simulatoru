@@ -1453,18 +1453,18 @@ export default function Simulator({ embed: embedPage = false }: { embed?: boolea
   const chainPart = addOpen && !chainOff ? singlePart : null;
   const chainPin = chainPart ? firstFreePin(chainPart.id, connectivity.unconnectedPins, doc) : null;
   const chainTo = chainPart && chainPin !== null ? tr.phone.pinOf(chainPart.label, tr.devices.pins[chainPart.type][chainPin] ?? '') : null;
-  const addFromSheet = (type: DeviceType) => {
+  const addFromSheet = (type: DeviceType, props?: Readonly<Record<string, PropValue>>) => {
     if (chainPart && chainPin !== null) {
       const place = chainPlacement(doc, type, { partId: chainPart.id, pin: chainPin });
       if (place) {
-        const added = addPart(doc, type, place.at, place.rotation);
+        const added = addPart(doc, type, place.at, place.rotation, props);
         const wired = addWire(added.doc, place.wire);
         dispatch({ type: 'commit', doc: wired.doc, selection: { parts: [added.id], wires: [] } });
         rememberPart(type);
         return;
       }
     }
-    canvasRef.current?.addPartAtCenter(type);
+    canvasRef.current?.addPartAtCenter(type, props);
   };
   /**
    * Defter (v3, masaüstü ve tablet): listenin sonundaki ekleme satırı. Açık kartın boştaki ilk ucu varsa parça
@@ -1473,7 +1473,7 @@ export default function Simulator({ embed: embedPage = false }: { embed?: boolea
    */
   const deskChainPin = singlePart ? firstFreePin(singlePart.id, connectivity.unconnectedPins, doc) : null;
   const deskChainTo = singlePart && deskChainPin !== null ? tr.phone.pinOf(singlePart.label, tr.devices.pins[singlePart.type][deskChainPin] ?? '') : null;
-  const addFromNotebook = (type: DeviceType) => {
+  const addFromNotebook = (type: DeviceType, props?: Readonly<Record<string, PropValue>>) => {
     // Arıza bulmada ampermetre panelden konmaz, kabloya takılır: şemaya geçilir, nasıl takılacağı söylenir.
     if (task?.fault) {
       if (viewMode !== 'schematic') setViewMode('schematic');
@@ -1483,7 +1483,7 @@ export default function Simulator({ embed: embedPage = false }: { embed?: boolea
     if (singlePart && deskChainPin !== null) {
       const place = chainPlacement(doc, type, { partId: singlePart.id, pin: deskChainPin });
       if (place) {
-        const added = addPart(doc, type, place.at, place.rotation);
+        const added = addPart(doc, type, place.at, place.rotation, props);
         const wired = addWire(added.doc, place.wire);
         dispatch({ type: 'commit', doc: wired.doc, selection: { parts: [added.id], wires: [] } });
         rememberPart(type);
@@ -1491,12 +1491,12 @@ export default function Simulator({ embed: embedPage = false }: { embed?: boolea
       }
     }
     if (canvasRef.current) {
-      canvasRef.current.addPartAtCenter(type);
+      canvasRef.current.addPartAtCenter(type, props);
       return;
     }
     const boxes = doc.parts.map((p) => partBounds(p));
     const at = boxes.length > 0 ? { x: Math.round(Math.max(...boxes.map((b) => b.x + b.w)) + 6), y: Math.round(Math.min(...boxes.map((b) => b.y))) } : { x: 0, y: 0 };
-    const added = addPart(doc, type, at, 0);
+    const added = addPart(doc, type, at, 0, props);
     dispatch({ type: 'commit', doc: added.doc, selection: { parts: [added.id], wires: [] } });
     rememberPart(type);
   };
