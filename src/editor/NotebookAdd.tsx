@@ -61,7 +61,15 @@ export function AddPartSearch({ settings, chainTo, onAdd, onOpenExample, allowed
   useEffect(() => inputRef.current?.focus(), []);
   const listId = useId();
   const q = normalize(query.trim());
-  const parts = useMemo(() => (q ? types.filter((type) => normalize(tr.devices.names[type]).includes(q)).slice(0, MAX_PARTS) : []), [q, types]);
+  const parts = useMemo(
+    () =>
+      q
+        ? types
+            .filter((type) => normalize(`${tr.devices.names[type]} ${tr.devices.descriptions[type]}`).includes(q))
+            .slice(0, MAX_PARTS)
+        : [],
+    [q, types],
+  );
   const examples = useMemo(() => (parts[0] && !allowed ? examplesWith(parts[0]).slice(0, MAX_EXAMPLES) : []), [parts, allowed]);
   const options = [...parts.map((type) => ({ kind: 'part' as const, type })), ...examples.map((id) => ({ kind: 'example' as const, id }))];
   useEffect(() => setActive(0), [q]);

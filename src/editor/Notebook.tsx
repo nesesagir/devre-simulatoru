@@ -122,8 +122,20 @@ function primaryProp(part: Part): PropDef | undefined {
   return defs.find((p) => p.kind === 'number' && !p.slider) ?? defs.find((p) => p.kind === 'select');
 }
 
+/** Rezistörün ohm değeri: kart kapalıyken de sürüklenebilsin. Yazarak girmek için kart açılır. */
+const RESISTOR_SLIDER: NumberPropDef = {
+  kind: 'number',
+  key: 'resistance',
+  unit: 'Ω',
+  min: { value: 0, exclusive: true },
+  slider: { min: 10, max: 1_000_000, log: true },
+};
+
 /** Çalışırken değiştirilen, kapalı kartta da görünen kaydırıcılar. */
-const sliderProps = (part: Part) => CATALOG[part.type].propDefs.filter((p): p is NumberPropDef => p.kind === 'number' && p.slider !== undefined);
+const sliderProps = (part: Part) => {
+  const listed = CATALOG[part.type].propDefs.filter((p): p is NumberPropDef => p.kind === 'number' && p.slider !== undefined);
+  return part.type === 'resistor' ? [RESISTOR_SLIDER, ...listed] : listed;
+};
 
 function liveRows(part: Part, frame: SimFrame | null) {
   const m = frame?.measurements.get(part.id);

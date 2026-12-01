@@ -4,11 +4,11 @@ import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 
 // Statik çıktı: `npm run build` sonucu dist/ klasörü herhangi bir statik hostinge yüklenebilir.
-// Site GitHub Pages'te https://yigitkasap.github.io/devre-simulatoru/ adresinde yayımlanır; bu yüzden
+// Site GitHub Pages'te https://nesesagir.github.io/devre-simulatoru/ adresinde yayımlanır; bu yüzden
 // `base` depo adıdır. Bir alan adının kök dizinine yüklerken `site` ve `base` satırlarını değiştir
 // (bkz. docs/KARARLAR.md → Yayın).
 export default defineConfig({
-  site: 'https://yigitkasap.github.io',
+  site: 'https://nesesagir.github.io',
   base: '/devre-simulatoru',
   output: 'static',
   integrations: [react()],

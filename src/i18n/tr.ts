@@ -97,7 +97,7 @@ const DEVICE_NAMES: Record<DeviceType, string> = {
   funcgen: 'Fonksiyon üreteci',
   dcsupply: 'DC güç kaynağı',
   ground: 'Toprak',
-  resistor: 'Direnç',
+  resistor: 'Rezistör',
   capacitor: 'Kondansatör',
   inductor: 'Bobin',
   transformer: 'Transformatör',
@@ -753,7 +753,7 @@ const DEVICE_DESCRIPTIONS: Record<DeviceType, string> = {
   dcsupply:
     'İki çıkışlı laboratuvar DC güç kaynağı: her çıkışın gerilimi (0–30 V) ve akım sınırı ayarlanır; çıkışlar topraktan yalıtılmıştır, seri bağlanabilir.',
   ground: 'Devrenin 0 V referans noktası. İsteğe bağlıdır: yoksa her devre parçası için otomatik bir sıfır noktası seçilir.',
-  resistor: 'Üzerinden geçen akımla orantılı bir gerilim düşümü oluşturur: V = I · R.',
+  resistor: 'Ayarlanabilir direnç (rezistör). Üzerinden geçen akımla orantılı bir gerilim düşümü oluşturur: V = I · R. Değeri kaydırıcıdan ayarlanır.',
   capacitor: 'Yük depolar; bir direnç üzerinden zamanla dolar ya da boşalır.',
   inductor:
     'Akımı manyetik alanında enerji olarak depolar ve akımın değişmesine karşı koyar: v = L · di/dt (Faraday ve Lenz yasaları). Sargısının küçük bir direnci vardır.',

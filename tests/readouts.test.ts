@@ -52,7 +52,7 @@ describe('V/I/P bilgi kutusu', () => {
   it('dirençte Ohm yasası kontrolü', () => {
     const { sim, part, ids } = meteredCircuit();
     const readout = partReadout(part(ids.resistor), sim.measure(ids.resistor)!)!;
-    expect(readout.title).toBe('R1 · Direnç');
+    expect(readout.title).toBe('R1 · Rezistör');
     expect(readout.rows).toEqual([
       { label: 'Gerilim', value: '9,400 V' },
       { label: 'Akım', value: '9,400 mA' },
